@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "finaccount-api",
-    "_postman_id": "3e5a87aa-6f1f-42f8-9e30-000000000002",
+    "_postman_id": "3e5a87aa-6f1f-42f8-9e30-000000000003",
     "description": "Postman collection for FinAccount API.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -27,6 +27,30 @@
           "raw": "{{baseUrl}}/api/accounts",
           "host": ["{{baseUrl}}"],
           "path": ["api", "accounts"]
+        }
+      }
+    },
+    {
+      "name": "Accounts - Get account by number",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/ACC-1001",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "accounts", "ACC-1001"]
+        }
+      }
+    },
+    {
+      "name": "Accounts - Get account not found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/ACC-9999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "accounts", "ACC-9999"]
         }
       }
     }

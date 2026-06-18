@@ -42,16 +42,39 @@ public class AccountService
     public List<AccountResponseDto> GetAccounts()
     {
         return _accounts
-            .Select(account => new AccountResponseDto
-            {
-                Id = account.Id,
-                AccountNumber = account.AccountNumber,
-                CustomerName = account.CustomerName,
-                Balance = account.Balance,
-                Currency = account.Currency,
-                IsActive = account.IsActive,
-                CreatedAtUtc = account.CreatedAtUtc
-            })
+            .Select(MapToResponseDto)
             .ToList();
+    }
+
+    public AccountResponseDto? GetAccountByNumber(string accountNumber)
+    {
+        Account? account = _accounts
+            .FirstOrDefault(account =>
+                account.AccountNumber.Equals(
+                    accountNumber,
+                    StringComparison.OrdinalIgnoreCase
+                )
+            );
+
+        if (account is null)
+        {
+            return null;
+        }
+
+        return MapToResponseDto(account);
+    }
+
+    private static AccountResponseDto MapToResponseDto(Account account)
+    {
+        return new AccountResponseDto
+        {
+            Id = account.Id,
+            AccountNumber = account.AccountNumber,
+            CustomerName = account.CustomerName,
+            Balance = account.Balance,
+            Currency = account.Currency,
+            IsActive = account.IsActive,
+            CreatedAtUtc = account.CreatedAtUtc
+        };
     }
 }

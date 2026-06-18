@@ -22,4 +22,20 @@ public class AccountsController : ControllerBase
 
         return Ok(accounts);
     }
+
+    [HttpGet("{accountNumber}")]
+    public ActionResult<AccountResponseDto> GetAccountByNumber(string accountNumber)
+    {
+        AccountResponseDto? account = _accountService.GetAccountByNumber(accountNumber);
+
+        if (account is null)
+        {
+            return NotFound(new
+            {
+                message = $"Account {accountNumber} was not found."
+            });
+        }
+
+        return Ok(account);
+    }
 }
