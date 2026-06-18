@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "finaccount-api",
-    "_postman_id": "3e5a87aa-6f1f-42f8-9e30-000000000005",
+    "_postman_id": "3e5a87aa-6f1f-42f8-9e30-000000000006",
     "description": "Postman collection for FinAccount API.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -46,12 +46,7 @@
       "name": "Accounts - Create account",
       "request": {
         "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"accountNumber\": \"ACC-2001\",\n  \"customerName\": \"Nuevo Cliente Demo\",\n  \"initialBalance\": 3500.75,\n  \"currency\": \"MXN\"\n}"
@@ -67,12 +62,7 @@
       "name": "Accounts - Update account status",
       "request": {
         "method": "PATCH",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"isActive\": false\n}"
@@ -85,23 +75,26 @@
       }
     },
     {
-      "name": "Accounts - Update account status not found",
+      "name": "Accounts - Get account movements",
       "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"isActive\": false\n}"
-        },
+        "method": "GET",
+        "header": [],
         "url": {
-          "raw": "{{baseUrl}}/api/accounts/ACC-9999/status",
+          "raw": "{{baseUrl}}/api/accounts/ACC-1001/movements",
           "host": ["{{baseUrl}}"],
-          "path": ["api", "accounts", "ACC-9999", "status"]
+          "path": ["api", "accounts", "ACC-1001", "movements"]
+        }
+      }
+    },
+    {
+      "name": "Accounts - Get movements account not found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/ACC-9999/movements",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "accounts", "ACC-9999", "movements"]
         }
       }
     }

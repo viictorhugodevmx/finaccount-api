@@ -41,18 +41,19 @@ public class AccountService
 
     public List<AccountResponseDto> GetAccounts()
     {
-        return _accounts
-            .Select(MapToResponseDto)
-            .ToList();
+        return _accounts.Select(MapToResponseDto).ToList();
     }
 
     public AccountResponseDto? GetAccountByNumber(string accountNumber)
     {
         Account? account = FindAccountByNumber(accountNumber);
 
-        return account is null
-            ? null
-            : MapToResponseDto(account);
+        return account is null ? null : MapToResponseDto(account);
+    }
+
+    public Account? GetRawAccountByNumber(string accountNumber)
+    {
+        return FindAccountByNumber(accountNumber);
     }
 
     public AccountResponseDto? CreateAccount(CreateAccountRequestDto request)
@@ -98,6 +99,25 @@ public class AccountService
         }
 
         account.IsActive = request.IsActive;
+
+        return MapToResponseDto(account);
+    }
+
+    public AccountResponseDto ApplyMovementToBalance(
+        Account account,
+        string movementType,
+        decimal amount
+    )
+    {
+        if (movementType.Equals("Deposit", StringComparison.OrdinalIgnoreCase))
+        {
+            account.Balance += amount;
+        }
+
+        if (movementType.Equals("Withdrawal", StringComparison.OrdinalIgnoreCase))
+        {
+            account.Balance -= amount;
+        }
 
         return MapToResponseDto(account);
     }
