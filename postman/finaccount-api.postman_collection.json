@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "finaccount-api",
-    "_postman_id": "3e5a87aa-6f1f-42f8-9e30-000000000003",
+    "_postman_id": "3e5a87aa-6f1f-42f8-9e30-000000000005",
     "description": "Postman collection for FinAccount API.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -43,14 +43,65 @@
       }
     },
     {
-      "name": "Accounts - Get account not found",
+      "name": "Accounts - Create account",
       "request": {
-        "method": "GET",
-        "header": [],
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"accountNumber\": \"ACC-2001\",\n  \"customerName\": \"Nuevo Cliente Demo\",\n  \"initialBalance\": 3500.75,\n  \"currency\": \"MXN\"\n}"
+        },
         "url": {
-          "raw": "{{baseUrl}}/api/accounts/ACC-9999",
+          "raw": "{{baseUrl}}/api/accounts",
           "host": ["{{baseUrl}}"],
-          "path": ["api", "accounts", "ACC-9999"]
+          "path": ["api", "accounts"]
+        }
+      }
+    },
+    {
+      "name": "Accounts - Update account status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isActive\": false\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/ACC-1001/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "accounts", "ACC-1001", "status"]
+        }
+      }
+    },
+    {
+      "name": "Accounts - Update account status not found",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isActive\": false\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/ACC-9999/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "accounts", "ACC-9999", "status"]
         }
       }
     }

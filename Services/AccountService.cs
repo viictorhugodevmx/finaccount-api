@@ -48,20 +48,68 @@ public class AccountService
 
     public AccountResponseDto? GetAccountByNumber(string accountNumber)
     {
-        Account? account = _accounts
-            .FirstOrDefault(account =>
-                account.AccountNumber.Equals(
-                    accountNumber,
-                    StringComparison.OrdinalIgnoreCase
-                )
-            );
+        Account? account = FindAccountByNumber(accountNumber);
+
+        return account is null
+            ? null
+            : MapToResponseDto(account);
+    }
+
+    public AccountResponseDto? CreateAccount(CreateAccountRequestDto request)
+    {
+        bool accountAlreadyExists = _accounts.Any(account =>
+            account.AccountNumber.Equals(
+                request.AccountNumber,
+                StringComparison.OrdinalIgnoreCase
+            )
+        );
+
+        if (accountAlreadyExists)
+        {
+            return null;
+        }
+
+        Account account = new Account
+        {
+            Id = Guid.NewGuid(),
+            AccountNumber = request.AccountNumber.Trim().ToUpperInvariant(),
+            CustomerName = request.CustomerName.Trim(),
+            Balance = request.InitialBalance,
+            Currency = request.Currency.Trim().ToUpperInvariant(),
+            IsActive = true,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        _accounts.Add(account);
+
+        return MapToResponseDto(account);
+    }
+
+    public AccountResponseDto? UpdateAccountStatus(
+        string accountNumber,
+        UpdateAccountStatusRequestDto request
+    )
+    {
+        Account? account = FindAccountByNumber(accountNumber);
 
         if (account is null)
         {
             return null;
         }
 
+        account.IsActive = request.IsActive;
+
         return MapToResponseDto(account);
+    }
+
+    private Account? FindAccountByNumber(string accountNumber)
+    {
+        return _accounts.FirstOrDefault(account =>
+            account.AccountNumber.Equals(
+                accountNumber,
+                StringComparison.OrdinalIgnoreCase
+            )
+        );
     }
 
     private static AccountResponseDto MapToResponseDto(Account account)
