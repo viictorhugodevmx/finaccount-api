@@ -1,6 +1,7 @@
 using FinAccountApi.Dtos;
 using FinAccountApi.Models;
 using FinAccountApi.Services;
+using FinAccountApi.Validators;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FinAccountApi.Controllers;
@@ -11,68 +12,89 @@ public class AccountsController : ControllerBase
 {
     private readonly AccountService _accountService;
     private readonly MovementService _movementService;
+    private readonly AccountSummaryService _accountSummaryService;
+    private readonly AccountMovementValidator _accountMovementValidator;
 
     public AccountsController(
         AccountService accountService,
-        MovementService movementService
+        MovementService movementService,
+        AccountSummaryService accountSummaryService,
+        AccountMovementValidator accountMovementValidator
     )
     {
         _accountService = accountService;
         _movementService = movementService;
+        _accountSummaryService = accountSummaryService;
+        _accountMovementValidator = accountMovementValidator;
     }
 
     [HttpGet]
-    public ActionResult<List<AccountResponseDto>> GetAccounts()
+    public ActionResult<ApiResponse<List<AccountResponseDto>>> GetAccounts()
     {
-        return Ok(_accountService.GetAccounts());
+        List<AccountResponseDto> accounts = _accountService.GetAccounts();
+
+        return Ok(ApiResponse<List<AccountResponseDto>>.Ok(
+            accounts,
+            "Accounts retrieved successfully."
+        ));
     }
 
     [HttpGet("{accountNumber}")]
-    public ActionResult<AccountResponseDto> GetAccountByNumber(string accountNumber)
+    public ActionResult<ApiResponse<AccountResponseDto>> GetAccountByNumber(string accountNumber)
     {
         AccountResponseDto? account = _accountService.GetAccountByNumber(accountNumber);
 
         if (account is null)
         {
-            return NotFound(new { message = $"Account {accountNumber} was not found." });
+            return NotFound(ApiResponse<AccountResponseDto>.Fail(
+                $"Account {accountNumber} was not found."
+            ));
         }
 
-        return Ok(account);
+        return Ok(ApiResponse<AccountResponseDto>.Ok(
+            account,
+            "Account retrieved successfully."
+        ));
     }
 
     [HttpPost]
-    public ActionResult<AccountResponseDto> CreateAccount(
+    public ActionResult<ApiResponse<AccountResponseDto>> CreateAccount(
         [FromBody] CreateAccountRequestDto request
     )
     {
         if (string.IsNullOrWhiteSpace(request.AccountNumber))
-            return BadRequest(new { message = "Account number is required." });
+            return BadRequest(ApiResponse<AccountResponseDto>.Fail("Account number is required."));
 
         if (string.IsNullOrWhiteSpace(request.CustomerName))
-            return BadRequest(new { message = "Customer name is required." });
+            return BadRequest(ApiResponse<AccountResponseDto>.Fail("Customer name is required."));
 
         if (request.InitialBalance < 0)
-            return BadRequest(new { message = "Initial balance cannot be negative." });
+            return BadRequest(ApiResponse<AccountResponseDto>.Fail("Initial balance cannot be negative."));
 
         if (string.IsNullOrWhiteSpace(request.Currency))
-            return BadRequest(new { message = "Currency is required." });
+            return BadRequest(ApiResponse<AccountResponseDto>.Fail("Currency is required."));
 
         AccountResponseDto? createdAccount = _accountService.CreateAccount(request);
 
         if (createdAccount is null)
         {
-            return Conflict(new { message = $"Account {request.AccountNumber} already exists." });
+            return Conflict(ApiResponse<AccountResponseDto>.Fail(
+                $"Account {request.AccountNumber} already exists."
+            ));
         }
 
         return CreatedAtAction(
             nameof(GetAccountByNumber),
             new { accountNumber = createdAccount.AccountNumber },
-            createdAccount
+            ApiResponse<AccountResponseDto>.Ok(
+                createdAccount,
+                "Account created successfully."
+            )
         );
     }
 
     [HttpPatch("{accountNumber}/status")]
-    public ActionResult<AccountResponseDto> UpdateAccountStatus(
+    public ActionResult<ApiResponse<AccountResponseDto>> UpdateAccountStatus(
         string accountNumber,
         [FromBody] UpdateAccountStatusRequestDto request
     )
@@ -82,14 +104,19 @@ public class AccountsController : ControllerBase
 
         if (updatedAccount is null)
         {
-            return NotFound(new { message = $"Account {accountNumber} was not found." });
+            return NotFound(ApiResponse<AccountResponseDto>.Fail(
+                $"Account {accountNumber} was not found."
+            ));
         }
 
-        return Ok(updatedAccount);
+        return Ok(ApiResponse<AccountResponseDto>.Ok(
+            updatedAccount,
+            "Account status updated successfully."
+        ));
     }
 
     [HttpGet("{accountNumber}/movements")]
-    public ActionResult<List<AccountMovementResponseDto>> GetAccountMovements(
+    public ActionResult<ApiResponse<List<AccountMovementResponseDto>>> GetAccountMovements(
         string accountNumber
     )
     {
@@ -97,14 +124,22 @@ public class AccountsController : ControllerBase
 
         if (account is null)
         {
-            return NotFound(new { message = $"Account {accountNumber} was not found." });
+            return NotFound(ApiResponse<List<AccountMovementResponseDto>>.Fail(
+                $"Account {accountNumber} was not found."
+            ));
         }
 
-        return Ok(_movementService.GetMovementsByAccountNumber(accountNumber));
+        List<AccountMovementResponseDto> movements =
+            _movementService.GetMovementsByAccountNumber(accountNumber);
+
+        return Ok(ApiResponse<List<AccountMovementResponseDto>>.Ok(
+            movements,
+            "Account movements retrieved successfully."
+        ));
     }
 
     [HttpPost("{accountNumber}/movements")]
-    public ActionResult<AccountMovementResponseDto> CreateAccountMovement(
+    public ActionResult<ApiResponse<AccountMovementResponseDto>> CreateAccountMovement(
         string accountNumber,
         [FromBody] CreateAccountMovementRequestDto request
     )
@@ -113,30 +148,17 @@ public class AccountsController : ControllerBase
 
         if (account is null)
         {
-            return NotFound(new { message = $"Account {accountNumber} was not found." });
+            return NotFound(ApiResponse<AccountMovementResponseDto>.Fail(
+                $"Account {accountNumber} was not found."
+            ));
         }
 
-        if (!account.IsActive)
-        {
-            return BadRequest(new { message = $"Account {accountNumber} is not active." });
-        }
+        ApiResponse<AccountMovementResponseDto>? validationError =
+            _accountMovementValidator.Validate(account, request);
 
-        if (request.Amount <= 0)
+        if (validationError is not null)
         {
-            return BadRequest(new { message = "Movement amount must be greater than zero." });
-        }
-
-        bool isDeposit = request.Type.Equals("Deposit", StringComparison.OrdinalIgnoreCase);
-        bool isWithdrawal = request.Type.Equals("Withdrawal", StringComparison.OrdinalIgnoreCase);
-
-        if (!isDeposit && !isWithdrawal)
-        {
-            return BadRequest(new { message = "Movement type must be Deposit or Withdrawal." });
-        }
-
-        if (isWithdrawal && request.Amount > account.Balance)
-        {
-            return BadRequest(new { message = "Insufficient funds." });
+            return BadRequest(validationError);
         }
 
         AccountMovementResponseDto movement =
@@ -150,7 +172,36 @@ public class AccountsController : ControllerBase
 
         return Created(
             $"/api/accounts/{accountNumber}/movements/{movement.Id}",
-            movement
+            ApiResponse<AccountMovementResponseDto>.Ok(
+                movement,
+                "Account movement created successfully."
+            )
         );
+    }
+
+    [HttpGet("{accountNumber}/summary")]
+    public ActionResult<ApiResponse<AccountSummaryResponseDto>> GetAccountSummary(
+        string accountNumber
+    )
+    {
+        Account? account = _accountService.GetRawAccountByNumber(accountNumber);
+
+        if (account is null)
+        {
+            return NotFound(ApiResponse<AccountSummaryResponseDto>.Fail(
+                $"Account {accountNumber} was not found."
+            ));
+        }
+
+        List<AccountMovement> movements =
+            _movementService.GetRawMovementsByAccountNumber(accountNumber);
+
+        AccountSummaryResponseDto summary =
+            _accountSummaryService.BuildSummary(account, movements);
+
+        return Ok(ApiResponse<AccountSummaryResponseDto>.Ok(
+            summary,
+            "Account summary retrieved successfully."
+        ));
     }
 }

@@ -1,3 +1,4 @@
+using FinAccountApi.Dtos;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FinAccountApi.Controllers;
@@ -9,11 +10,16 @@ public class HealthController : ControllerBase
     [HttpGet]
     public IActionResult GetHealth()
     {
-        return Ok(new
+        var health = new
         {
             status = "Healthy",
             service = "finaccount-api",
             checkedAtUtc = DateTime.UtcNow
-        });
+        };
+
+        return Ok(ApiResponse<object>.Ok(
+            health,
+            "API is healthy."
+        ));
     }
 }

@@ -39,9 +39,20 @@ public class MovementService
         }
     };
 
-    public List<AccountMovementResponseDto> GetMovementsByAccountNumber(
-        string accountNumber
-    )
+    public List<AccountMovement> GetRawMovements()
+    {
+        return _movements;
+    }
+
+    public List<AccountMovementResponseDto> GetMovementsByAccountNumber(string accountNumber)
+    {
+        return GetRawMovementsByAccountNumber(accountNumber)
+            .OrderByDescending(movement => movement.CreatedAtUtc)
+            .Select(MapToResponseDto)
+            .ToList();
+    }
+
+    public List<AccountMovement> GetRawMovementsByAccountNumber(string accountNumber)
     {
         return _movements
             .Where(movement =>
@@ -50,8 +61,6 @@ public class MovementService
                     StringComparison.OrdinalIgnoreCase
                 )
             )
-            .OrderByDescending(movement => movement.CreatedAtUtc)
-            .Select(MapToResponseDto)
             .ToList();
     }
 
@@ -86,9 +95,7 @@ public class MovementService
         return "Withdrawal";
     }
 
-    private static AccountMovementResponseDto MapToResponseDto(
-        AccountMovement movement
-    )
+    private static AccountMovementResponseDto MapToResponseDto(AccountMovement movement)
     {
         return new AccountMovementResponseDto
         {

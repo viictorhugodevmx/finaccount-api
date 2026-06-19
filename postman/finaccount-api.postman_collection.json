@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "finaccount-api",
-    "_postman_id": "3e5a87aa-6f1f-42f8-9e30-000000000006",
+    "_postman_id": "3e5a87aa-6f1f-42f8-9e30-000000000008",
     "description": "Postman collection for FinAccount API.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -87,14 +87,58 @@
       }
     },
     {
-      "name": "Accounts - Get movements account not found",
+      "name": "Accounts - Create deposit movement",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"Deposit\",\n  \"amount\": 1000,\n  \"description\": \"Test deposit\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/ACC-1001/movements",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "accounts", "ACC-1001", "movements"]
+        }
+      }
+    },
+    {
+      "name": "Accounts - Create withdrawal movement",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"Withdrawal\",\n  \"amount\": 500,\n  \"description\": \"Test withdrawal\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/ACC-1001/movements",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "accounts", "ACC-1001", "movements"]
+        }
+      }
+    },
+    {
+      "name": "Accounts - Get account summary",
       "request": {
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/api/accounts/ACC-9999/movements",
+          "raw": "{{baseUrl}}/api/accounts/ACC-1001/summary",
           "host": ["{{baseUrl}}"],
-          "path": ["api", "accounts", "ACC-9999", "movements"]
+          "path": ["api", "accounts", "ACC-1001", "summary"]
+        }
+      }
+    },
+    {
+      "name": "Dashboard - Get global dashboard",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/dashboard",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "dashboard"]
         }
       }
     }

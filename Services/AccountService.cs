@@ -39,6 +39,11 @@ public class AccountService
         }
     };
 
+    public List<Account> GetRawAccounts()
+    {
+        return _accounts;
+    }
+
     public List<AccountResponseDto> GetAccounts()
     {
         return _accounts.Select(MapToResponseDto).ToList();
