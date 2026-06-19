@@ -1,7 +1,7 @@
 using FinAccountApi.Dtos;
+using FinAccountApi.Helpers;
 using FinAccountApi.Models;
 using FinAccountApi.Services;
-using FinAccountApi.Validators;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FinAccountApi.Controllers;
@@ -13,19 +13,19 @@ public class AccountsController : ControllerBase
     private readonly AccountService _accountService;
     private readonly MovementService _movementService;
     private readonly AccountSummaryService _accountSummaryService;
-    private readonly AccountMovementValidator _accountMovementValidator;
+    private readonly AccountMovementApplicationService _accountMovementApplicationService;
 
     public AccountsController(
         AccountService accountService,
         MovementService movementService,
         AccountSummaryService accountSummaryService,
-        AccountMovementValidator accountMovementValidator
+        AccountMovementApplicationService accountMovementApplicationService
     )
     {
         _accountService = accountService;
         _movementService = movementService;
         _accountSummaryService = accountSummaryService;
-        _accountMovementValidator = accountMovementValidator;
+        _accountMovementApplicationService = accountMovementApplicationService;
     }
 
     [HttpGet]
@@ -144,37 +144,19 @@ public class AccountsController : ControllerBase
         [FromBody] CreateAccountMovementRequestDto request
     )
     {
-        Account? account = _accountService.GetRawAccountByNumber(accountNumber);
+        OperationResult<AccountMovementResponseDto> result =
+            _accountMovementApplicationService.CreateMovement(accountNumber, request);
 
-        if (account is null)
+        if (!result.Success)
         {
-            return NotFound(ApiResponse<AccountMovementResponseDto>.Fail(
-                $"Account {accountNumber} was not found."
-            ));
+            return ApiResponseHelper.FromFailedOperation(this, result);
         }
-
-        ApiResponse<AccountMovementResponseDto>? validationError =
-            _accountMovementValidator.Validate(account, request);
-
-        if (validationError is not null)
-        {
-            return BadRequest(validationError);
-        }
-
-        AccountMovementResponseDto movement =
-            _movementService.CreateMovement(account, request);
-
-        _accountService.ApplyMovementToBalance(
-            account,
-            movement.Type,
-            movement.Amount
-        );
 
         return Created(
-            $"/api/accounts/{accountNumber}/movements/{movement.Id}",
+            $"/api/accounts/{accountNumber}/movements/{result.Data!.Id}",
             ApiResponse<AccountMovementResponseDto>.Ok(
-                movement,
-                "Account movement created successfully."
+                result.Data,
+                result.Message
             )
         );
     }

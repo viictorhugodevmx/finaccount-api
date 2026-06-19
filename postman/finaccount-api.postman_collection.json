@@ -1,8 +1,8 @@
 {
   "info": {
     "name": "finaccount-api",
-    "_postman_id": "3e5a87aa-6f1f-42f8-9e30-000000000008",
-    "description": "Postman collection for FinAccount API.",
+    "_postman_id": "3e5a87aa-6f1f-42f8-9e30-000000000015",
+    "description": "Complete Postman collection for FinAccount API.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -43,6 +43,18 @@
       }
     },
     {
+      "name": "Accounts - Get account not found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/ACC-9999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "accounts", "ACC-9999"]
+        }
+      }
+    },
+    {
       "name": "Accounts - Create account",
       "request": {
         "method": "POST",
@@ -50,6 +62,22 @@
         "body": {
           "mode": "raw",
           "raw": "{\n  \"accountNumber\": \"ACC-2001\",\n  \"customerName\": \"Nuevo Cliente Demo\",\n  \"initialBalance\": 3500.75,\n  \"currency\": \"MXN\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "accounts"]
+        }
+      }
+    },
+    {
+      "name": "Accounts - Create duplicate account",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"accountNumber\": \"ACC-1001\",\n  \"customerName\": \"Duplicado Demo\",\n  \"initialBalance\": 1000,\n  \"currency\": \"MXN\"\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/api/accounts",
@@ -93,7 +121,7 @@
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"type\": \"Deposit\",\n  \"amount\": 1000,\n  \"description\": \"Test deposit\"\n}"
+          "raw": "{\n  \"type\": \"Deposit\",\n  \"amount\": 1000,\n  \"description\": \"Final deposit test\"\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/api/accounts/ACC-1001/movements",
@@ -109,12 +137,44 @@
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"type\": \"Withdrawal\",\n  \"amount\": 500,\n  \"description\": \"Test withdrawal\"\n}"
+          "raw": "{\n  \"type\": \"Withdrawal\",\n  \"amount\": 500,\n  \"description\": \"Final withdrawal test\"\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/api/accounts/ACC-1001/movements",
           "host": ["{{baseUrl}}"],
           "path": ["api", "accounts", "ACC-1001", "movements"]
+        }
+      }
+    },
+    {
+      "name": "Accounts - Create invalid movement type",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"InvalidType\",\n  \"amount\": 1000,\n  \"description\": \"Invalid movement type\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/ACC-1001/movements",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "accounts", "ACC-1001", "movements"]
+        }
+      }
+    },
+    {
+      "name": "Accounts - Create movement account not found",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"Deposit\",\n  \"amount\": 1000,\n  \"description\": \"Account not found test\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/ACC-9999/movements",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "accounts", "ACC-9999", "movements"]
         }
       }
     },

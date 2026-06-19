@@ -10,6 +10,7 @@ builder.Services.AddScoped<MovementService>();
 builder.Services.AddScoped<AccountSummaryService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<AccountMovementValidator>();
+builder.Services.AddScoped<AccountMovementApplicationService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
